@@ -1,0 +1,240 @@
+/* Markdown adapter for Kami.
+ * Kami's upstream stylesheet targets bespoke classes (.hero, .section-title,
+ * .rules, etc.) because it was built for authored HTML templates. Our LLM
+ * output flows through react-markdown which produces plain <h1>, <p>,
+ * <table>, <ul>, etc. This file maps those bare elements onto Kami's
+ * typographic rhythm using the CSS variables the scoped stylesheet sets
+ * on .kami-prose. All selectors are rooted at .kami-prose so nothing leaks
+ * into the main Tailwind UI. */
+
+.kami-prose {
+  /* Generous padding per Kami's editorial rhythm. 72px horizontal keeps
+     Korean copy off the edge; 64px top/bottom gives the card proper
+     breathing room above and below the content. */
+  padding: 64px 72px;
+  background: var(--parchment);
+  color: var(--near-black);
+  border-radius: 10px;
+  /* Cap line length. Korean comfortably reads at ~40-50 chars per line; at
+     our 15px body size, 640px gives roughly that while still leaving room
+     for longer paragraphs to breathe. Centered inside any wider host. */
+  max-width: 680px;
+  margin-inline: auto;
+  /* Korean word boundaries are at word level, not character — keep-all
+     prevents ugly mid-word line breaks. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* Narrower hosts (AI sidebar, selection bubble, search synth). Keep inline
+   with parent container width — no max-width cap, smaller paddings. */
+.kami-prose.kami-prose--compact {
+  padding: 18px 22px;
+  border-radius: 6px;
+  max-width: 100%;
+  margin-inline: 0;
+  box-shadow: none;
+}
+
+/* Wide host (Vibe Note viewer). Fills the available width minus a small
+   gutter so the parchment card breathes without capping at 680px — wide
+   tables, code blocks, and long-form notes all need the full window. */
+.kami-prose.kami-prose--wide {
+  max-width: min(1200px, 100%);
+  padding: 40px clamp(24px, 6vw, 72px);
+  margin-inline: auto;
+}
+
+/* Headings — ink-blue accent, serif, editorial tracking. */
+.kami-prose h1,
+.kami-prose h2,
+.kami-prose h3,
+.kami-prose h4 {
+  font-family: var(--serif);
+  font-weight: 500;
+  color: var(--near-black);
+  line-height: 1.25;
+  margin: 28px 0 12px;
+  letter-spacing: 0.2px;
+}
+.kami-prose h1 {
+  font-size: 30px;
+  line-height: 1.3;
+  letter-spacing: -0.2px;
+  margin-top: 0;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-warm);
+}
+.kami-prose h2 { font-size: 22px; color: var(--brand); margin: 36px 0 14px; }
+.kami-prose h3 { font-size: 17px; margin: 28px 0 10px; }
+.kami-prose h4 { font-size: 15px; color: var(--charcoal); margin: 22px 0 8px; }
+
+/* Document header block for surfaces like ReaderView that wrap a Kami
+   card around a title + meta line + article body. */
+.kami-prose .kami-doc-title {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 34px;
+  line-height: 1.25;
+  letter-spacing: -0.3px;
+  color: var(--near-black);
+  margin: 0 0 10px;
+}
+.kami-prose .kami-doc-meta {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--stone);
+  margin: 0 0 28px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-warm);
+}
+.kami-prose .kami-doc-meta a {
+  color: var(--brand);
+  text-decoration: none;
+}
+.kami-prose .kami-doc-meta a:hover {
+  text-decoration: underline;
+}
+
+.kami-prose.kami-prose--compact h1 { font-size: 20px; padding-bottom: 6px; margin-bottom: 8px; }
+.kami-prose.kami-prose--compact h2 { font-size: 16px; margin: 16px 0 6px; }
+.kami-prose.kami-prose--compact h3 { font-size: 14px; margin: 12px 0 4px; }
+
+/* Body copy — Korean needs taller line-height and larger paragraph gaps
+   than Latin. 1.85 + 22px vertical keeps dense Hangul readable. */
+.kami-prose p {
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.85;
+  margin: 0 0 22px;
+  color: var(--dark-warm);
+}
+.kami-prose p:last-child { margin-bottom: 0; }
+
+.kami-prose.kami-prose--compact p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 10px;
+}
+
+.kami-prose strong { color: var(--near-black); font-weight: 600; }
+.kami-prose em {
+  color: var(--brand);
+  font-style: normal;
+  font-weight: 500;
+}
+
+/* Lists */
+.kami-prose ul,
+.kami-prose ol {
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--dark-warm);
+  margin: 0 0 14px;
+  padding-left: 22px;
+}
+.kami-prose li { margin: 2px 0; }
+.kami-prose li::marker { color: var(--stone); }
+
+/* Links */
+.kami-prose a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-decoration-color: var(--border-warm);
+  text-underline-offset: 2px;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+.kami-prose a:hover {
+  color: var(--brand-light);
+  text-decoration-color: var(--brand-light);
+}
+
+/* Blockquote — used heavily for our 🕒 timestamp block in Vibe Notes. */
+.kami-prose blockquote {
+  font-family: var(--serif);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--olive);
+  border-left: 3px solid var(--brand);
+  margin: 14px 0;
+  padding: 6px 14px;
+  background: var(--ivory);
+  border-radius: 0 4px 4px 0;
+}
+.kami-prose blockquote p { margin: 0; color: var(--olive); font-family: inherit; }
+
+/* Inline code and code blocks */
+.kami-prose code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: var(--warm-sand);
+  color: var(--near-black);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+.kami-prose pre {
+  background: var(--deep-dark);
+  color: var(--ivory);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  padding: 14px 16px;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 14px 0;
+}
+.kami-prose pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  border-radius: 0;
+}
+
+/* Tables */
+.kami-prose table {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: var(--sans);
+  font-size: 13px;
+  margin: 14px 0;
+  border-top: 1px solid var(--border-warm);
+  border-bottom: 1px solid var(--border-warm);
+}
+.kami-prose th,
+.kami-prose td {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--dark-warm);
+}
+.kami-prose th {
+  font-weight: 600;
+  color: var(--near-black);
+  background: var(--ivory);
+}
+.kami-prose tbody tr:last-child td { border-bottom: none; }
+
+/* Horizontal rule */
+.kami-prose hr {
+  border: none;
+  border-top: 1px solid var(--border-warm);
+  margin: 24px 0;
+}
+
+/* YAML frontmatter leaks through as raw text when KamiProse is fed
+   the full note (Vibe Note reading mode). The first hr after `---`
+   is usually the frontmatter terminator; style the sandwich as a muted
+   metadata block. Not perfect but readable. */
+.kami-prose > p:first-child:has(+ hr) {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--stone);
+  background: var(--warm-sand);
+  padding: 8px 12px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  white-space: pre-wrap;
+}

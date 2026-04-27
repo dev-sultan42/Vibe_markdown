@@ -1,0 +1,109 @@
+/* App-shell glue. Kami's scoped stylesheet handles the parchment card; this
+   file only paints the page background, the toolbar, and the empty/error
+   states so the standalone window matches the Vibe Note viewer feel. */
+
+:root {
+  /* Match Vibe Note viewer (Vibe-Browser globals.css :root tokens):
+     --vibe-bg 43 41 38 (warm charcoal), --vibe-surface 58 56 52,
+     --vibe-text 234 229 222, --vibe-muted 156 150 142,
+     --vibe-border 78 74 70. */
+  color-scheme: dark;
+  --bg: rgb(43 41 38);
+  --bg-soft: rgb(58 56 52);
+  --fg: rgb(234 229 222);
+  --muted: rgb(156 150 142);
+  --border: rgb(78 74 70);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, "Inter", "Helvetica Neue", "Apple SD Gothic Neo",
+    "Hiragino Sans", "Yu Gothic", sans-serif;
+  font-size: 14px;
+  height: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  gap: 10px;
+  padding: 12px 12px 0;
+  box-sizing: border-box;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: var(--bg-soft);
+  padding: 24px 16px 48px;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.statusbar .title {
+  flex: 1;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kami-prose.kami-prose--wide {
+  /* Wide host for standalone viewer — fills window minus modest gutter. */
+  max-width: min(1200px, 100%);
+  padding: 40px clamp(24px, 6vw, 72px);
+  margin-inline: auto;
+}
+
+.empty {
+  margin: 64px auto;
+  max-width: 480px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.empty kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+}
+
+/* Plain-text viewer (.txt / .log). Lives inside .kami-prose so the parchment
+   card and rounded frame come from Kami; we only override the typography to
+   monospace + preserved whitespace so logs and ASCII art keep their shape. */
+.kami-prose .plain-text {
+  margin: 0;
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: inherit;
+  background: transparent;
+}

@@ -218,6 +218,8 @@ fn replace_in_window(state: &mut AppState, window_id: WindowId, path: &Path) {
             }
         }
         Err(msg) => {
+            // Surface the load error through the editor toast by reusing the
+            // after-save callback path (the template has no dedicated afterLoad hook).
             let js = format!(
                 "window.__vibe && window.__vibe.afterSave(false, {});",
                 json_str(&msg)

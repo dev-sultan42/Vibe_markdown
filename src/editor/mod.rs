@@ -7,5 +7,5 @@ pub mod state;
 pub mod window;
 
 pub use menu::{build_menu, MenuIds, APP_TITLE};
-pub use state::{AppState, EditorWindow, OpenTarget};
+pub use state::{AppState, EditorWindow};
 pub use window::{spawn_window, OpenWhere, SpawnOptions, UserEvent};

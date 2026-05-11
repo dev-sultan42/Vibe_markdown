@@ -17,17 +17,6 @@ pub struct EditorWindow {
     pub current_path: Option<PathBuf>,
 }
 
-/// 파일을 열 때 어느 윈도우에 띄울지에 대한 요청.
-#[derive(Debug, Clone, Copy)]
-pub enum OpenTarget {
-    /// 현재 포커스된 윈도우(없으면 새 윈도우).
-    Focused,
-    /// 항상 새 윈도우.
-    New,
-    /// 특정 윈도우(드래그앤드롭 등).
-    Specific(WindowId),
-}
-
 /// 다중 윈도우 전체 상태.
 pub struct AppState {
     windows: HashMap<WindowId, EditorWindow>,

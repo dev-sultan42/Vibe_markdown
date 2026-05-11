@@ -1,5 +1,7 @@
 # Vibe Markdown
 
+> 🇰🇷 한국어 README: [README.ko.md](README.ko.md)
+
 A tiny native macOS viewer for **Markdown / plain-text / PDF** files. ~1.3 MB
 binary, no Electron, no runtime dependencies, no telemetry.
 

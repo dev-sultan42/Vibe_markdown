@@ -6,4 +6,6 @@ pub mod menu;
 pub mod state;
 pub mod window;
 
-// pub use re-exports will be added in Tasks 2-4 once symbols exist.
+pub use menu::{build_menu, MenuIds, APP_TITLE};
+pub use state::{AppState, EditorWindow, OpenTarget};
+pub use window::{spawn_window, OpenWhere, SpawnOptions, UserEvent};

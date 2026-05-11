@@ -6,9 +6,22 @@ description = "Standalone macOS markdown viewer using Vibe Browser's Kami styles
 authors = ["junghoahn <ahn.jungho@gmail.com>"]
 license = "MIT"
 
+[lib]
+name = "vibe_markdown"
+path = "src/lib.rs"
+
 [[bin]]
 name = "vibe-markdown"
-path = "src/main.rs"
+path = "src/bin/viewer.rs"
+
+[[bin]]
+name = "vibe-markdown-editor"
+path = "src/bin/editor.rs"
+required-features = ["editor"]
+
+[features]
+default = []
+editor = []
 
 [dependencies]
 wry = { version = "0.45", default-features = false, features = ["objc-exception", "drag-drop"] }

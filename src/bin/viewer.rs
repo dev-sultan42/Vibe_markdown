@@ -4,12 +4,7 @@
     windows_subsystem = "windows"
 )]
 
-mod ascii_tables;
-mod markdown;
-mod template;
-
-use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use muda::{
     accelerator::{Accelerator, Code, Modifiers},
@@ -21,6 +16,7 @@ use tao::{
     event_loop::{ControlFlow, EventLoop, EventLoopBuilder, EventLoopProxy},
     window::WindowBuilder,
 };
+use vibe_markdown::{pick_viewable_file, render_for_path, template, LoadKind};
 use wry::{DragDropEvent, WebViewBuilder};
 
 #[derive(Debug, Clone)]
@@ -29,122 +25,12 @@ enum UserEvent {
     OpenDialog,
 }
 
-#[derive(Debug, Clone, Copy)]
-enum FileKind {
-    Markdown,
-    PlainText,
-    Pdf,
-}
-
-fn detect_kind(path: &Path) -> FileKind {
-    let ext = path
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(|s| s.to_ascii_lowercase())
-        .unwrap_or_default();
-    match ext.as_str() {
-        "pdf" => FileKind::Pdf,
-        "md" | "markdown" | "mdown" | "mkd" | "mdx" => FileKind::Markdown,
-        _ => FileKind::PlainText,
-    }
-}
-
-enum LoadKind {
-    Html(String),
-    Url(String),
-}
-
-/// Percent-encode a filesystem path for use in a `file://` URL. WKWebView is
-/// permissive but spaces and Korean codepoints need encoding to avoid the
-/// CP949-fallback heuristic kicking in on the URL itself.
-fn file_url(path: &Path) -> String {
-    let s = path.to_string_lossy();
-    let mut out = String::from("file://");
-    for c in s.chars() {
-        match c {
-            'A'..='Z' | 'a'..='z' | '0'..='9' | '-' | '_' | '.' | '~' | '/' => out.push(c),
-            _ => {
-                let mut buf = [0u8; 4];
-                for b in c.encode_utf8(&mut buf).bytes() {
-                    out.push_str(&format!("%{:02X}", b));
-                }
-            }
-        }
-    }
-    out
-}
-
-fn pick_viewable_file() -> Option<PathBuf> {
-    rfd::FileDialog::new()
-        .add_filter(
-            "Viewable",
-            &[
-                "md", "markdown", "mdx", "mdown", "mkd", "txt", "log", "pdf",
-            ],
-        )
-        .add_filter("Markdown", &["md", "markdown", "mdx", "mdown", "mkd"])
-        .add_filter("Plain text", &["txt", "log"])
-        .add_filter("PDF", &["pdf"])
-        .pick_file()
-}
-
 fn forward_menu_events(proxy: EventLoopProxy<UserEvent>, open_id: muda::MenuId) {
     MenuEvent::set_event_handler(Some(move |event: MenuEvent| {
         if event.id == open_id {
             let _ = proxy.send_event(UserEvent::OpenDialog);
         }
     }));
-}
-
-fn read_note(path: &Path) -> Result<String, String> {
-    fs::read_to_string(path).map_err(|e| format!("파일 읽기 실패: {} ({})", path.display(), e))
-}
-
-fn render_for_path(path: &Path) -> LoadKind {
-    let label = path.display().to_string();
-    let fallback_title = path
-        .file_stem()
-        .and_then(|s| s.to_str())
-        .unwrap_or("Vibe Markdown")
-        .to_string();
-
-    match detect_kind(path) {
-        FileKind::Pdf => LoadKind::Url(file_url(path)),
-        FileKind::Markdown => match read_note(path) {
-            Ok(src) => {
-                let rendered = markdown::render(&src, &fallback_title);
-                LoadKind::Html(template::build_page(&rendered.title, &rendered.html, &label))
-            }
-            Err(msg) => LoadKind::Html(template::build_page(
-                &fallback_title,
-                &format!(
-                    "<p style=\"color:#b34;font-family:monospace;\">{}</p>",
-                    html_escape(&msg)
-                ),
-                &label,
-            )),
-        },
-        FileKind::PlainText => match read_note(path) {
-            Ok(src) => {
-                let body = format!("<pre class=\"plain-text\">{}</pre>", html_escape(&src));
-                LoadKind::Html(template::build_page(&fallback_title, &body, &label))
-            }
-            Err(msg) => LoadKind::Html(template::build_page(
-                &fallback_title,
-                &format!(
-                    "<p style=\"color:#b34;font-family:monospace;\">{}</p>",
-                    html_escape(&msg)
-                ),
-                &label,
-            )),
-        },
-    }
-}
-
-fn html_escape(s: &str) -> String {
-    s.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
 }
 
 fn build_menu() -> (Menu, muda::MenuId) {
@@ -249,16 +135,6 @@ fn main() -> wry::Result<()> {
         LoadKind::Url(url) => builder.with_url(url),
     };
     let webview = builder.build()?;
-
-    // Push subsequent file opens (macOS "Open With" while running) through
-    // the user-event channel so we can update the live WebView.
-    {
-        let proxy = proxy.clone();
-        // tao surfaces NSApplicationDelegate's `application:openFiles:` as
-        // Event::Opened on macOS. We forward the first path through the
-        // user-event channel below — see the run() match arm.
-        let _ = proxy; // silence unused warning when Opened isn't supported.
-    }
 
     event_loop.run(move |event, _, control_flow| {
         *control_flow = ControlFlow::Wait;

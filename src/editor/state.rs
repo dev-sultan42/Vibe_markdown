@@ -30,8 +30,8 @@ pub enum OpenTarget {
 
 /// 다중 윈도우 전체 상태.
 pub struct AppState {
-    pub windows: HashMap<WindowId, EditorWindow>,
-    pub focused: Option<WindowId>,
+    windows: HashMap<WindowId, EditorWindow>,
+    focused: Option<WindowId>,
 }
 
 impl AppState {
@@ -40,6 +40,42 @@ impl AppState {
             windows: HashMap::new(),
             focused: None,
         }
+    }
+
+    pub fn insert(&mut self, id: WindowId, window: EditorWindow) {
+        self.windows.insert(id, window);
+        self.focused = Some(id);
+    }
+
+    /// Remove a window. If it was the focused one, pick any remaining window
+    /// as the new focus (or None if empty).
+    pub fn remove(&mut self, id: &WindowId) {
+        self.windows.remove(id);
+        if self.focused == Some(*id) {
+            self.focused = self.windows.keys().next().copied();
+        }
+    }
+
+    pub fn focus(&mut self, id: WindowId) {
+        if self.windows.contains_key(&id) {
+            self.focused = Some(id);
+        }
+    }
+
+    pub fn focused(&self) -> Option<WindowId> {
+        self.focused
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.windows.is_empty()
+    }
+
+    pub fn get(&self, id: &WindowId) -> Option<&EditorWindow> {
+        self.windows.get(id)
+    }
+
+    pub fn get_mut(&mut self, id: &WindowId) -> Option<&mut EditorWindow> {
+        self.windows.get_mut(id)
     }
 
     /// 동일 파일을 이미 열고 있는 윈도우의 ID를 반환한다(있다면).
@@ -57,11 +93,15 @@ impl AppState {
 
     /// 다음 신규 윈도우 위치(겹침 방지용 cascade 오프셋).
     pub fn next_cascade_offset(&self) -> (f64, f64) {
-        let base = 140.0_f64;
-        let step = 32.0_f64;
-        let n = self.windows.len() as f64;
-        (base + step * n, base + step * n)
+        offset_for_n(self.windows.len())
     }
+}
+
+fn offset_for_n(n: usize) -> (f64, f64) {
+    let base = 140.0_f64;
+    let step = 32.0_f64;
+    let n = n as f64;
+    (base + step * n, base + step * n)
 }
 
 impl Default for AppState {
@@ -83,10 +123,9 @@ mod tests {
 
     #[test]
     fn cascade_offset_increases_per_window() {
-        let state = AppState::new();
-        let (x0, y0) = state.next_cascade_offset();
-        assert_eq!((x0, y0), (140.0, 140.0));
-        // windows 맵이 비어있을 때는 항상 베이스 좌표.
+        assert_eq!(offset_for_n(0), (140.0, 140.0));
+        assert_eq!(offset_for_n(1), (172.0, 172.0));
+        assert_eq!(offset_for_n(2), (204.0, 204.0));
     }
 
     #[test]

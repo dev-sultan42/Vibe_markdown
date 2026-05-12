@@ -5,4 +5,7 @@
 pub mod menu;
 pub mod state;
 pub mod window;
-// pub use re-exports added in Task V4 once symbols exist.
+
+pub use menu::{build_menu, MenuIds, APP_TITLE};
+pub use state::{ViewerState, ViewerWindow};
+pub use window::{spawn_window, OpenWhere, SpawnOptions, UserEvent};

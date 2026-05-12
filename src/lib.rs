@@ -7,6 +7,7 @@
 #[cfg(feature = "editor")]
 pub mod editor;
 
+pub mod viewer;
 pub mod ascii_tables;
 pub mod markdown;
 pub mod template;

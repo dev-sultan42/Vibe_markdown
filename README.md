@@ -90,6 +90,16 @@ target/release/vibe-markdown ~/server.log
 If launched with no argument, the app shows an empty-state hint. Drop a file
 on the window or use **File → Open…** (⌘O) to load one.
 
+### Viewer — Multi-Window
+
+The viewer binary (`vibe-markdown`) supports multiple windows in a single process.
+
+- `Cmd+N` opens a new empty viewer window.
+- "Open…" (`Cmd+O`) and drag-and-drop target the currently focused window.
+- Finder "Open With" or selecting multiple files at once launches each file in its own window.
+- Opening a file that is already shown in another window simply focuses that window instead of creating a duplicate.
+- The app exits only after the last window is closed.
+
 ### Editor — Multi-Window
 
 The editor binary (`vibe-markdown-editor`, built with `--features editor`) supports multiple windows in a single process.
